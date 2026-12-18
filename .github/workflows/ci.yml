@@ -30,10 +30,10 @@ jobs:
           node-version: '20'
       - run: npm ci
       - run: npx playwright install chromium
-      - name: Free port 4174
+      - name: Free port 4184
         shell: powershell
         run: |
-          Get-NetTCPConnection -LocalPort 4174 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+          Get-NetTCPConnection -LocalPort 4184 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
       - run: npm run test:e2e
 
   deploy:
@@ -51,7 +51,7 @@ jobs:
       - name: Start preview server
         shell: powershell
         run: |
-          Get-NetTCPConnection -LocalPort 4173 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+          Get-NetTCPConnection -LocalPort 4183 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
           Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*vite*preview*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
           Start-Sleep -Seconds 2
 
@@ -61,7 +61,7 @@ jobs:
           for ($i = 0; $i -lt 20; $i++) {
             Start-Sleep -Seconds 1
             try {
-              $resp = Invoke-WebRequest -Uri "http://localhost:4173" -UseBasicParsing -TimeoutSec 2
+              $resp = Invoke-WebRequest -Uri "http://localhost:4183" -UseBasicParsing -TimeoutSec 2
               if ($resp.StatusCode -eq 200) { $ok = $true; break }
             } catch {}
           }
@@ -69,6 +69,6 @@ jobs:
           if (-not $ok) {
             Write-Host "--- preview.log ---"
             if (Test-Path preview.log) { Get-Content preview.log }
-            throw "Preview server did not start on port 4173"
+            throw "Preview server did not start on port 4183"
           }
-          Write-Host "Preview is up on http://localhost:4173"
+          Write-Host "Preview is up on http://localhost:4183"
