@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/audio/envelope.ts","./src/audio/index.ts","./src/audio/oscillator.ts","./src/audio/synth.ts","./src/components/controls.tsx","./src/components/envelopepanel.tsx","./src/components/keyboard.tsx","./src/components/oscillatorselector.tsx","./src/store/synthstore.ts","./src/types/audio.ts"],"version":"5.9.3"}
