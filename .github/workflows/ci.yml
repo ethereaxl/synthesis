@@ -45,10 +45,25 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Start preview server
-        shell: pwsh
+        shell: powershell
         run: |
-          Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*vite preview*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-          Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "npm run preview" -WorkingDirectory "$PWD" -WindowStyle Hidden
-          Start-Sleep -Seconds 5
-          $resp = Invoke-WebRequest -Uri "http://localhost:4173" -UseBasicParsing
-          Write-Host "Preview status: $($resp.StatusCode)"
+          Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*vite*preview*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+          Start-Sleep -Seconds 1
+
+          Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "npm run preview > preview.log 2>&1" -WorkingDirectory "$PWD" -PassThru -WindowStyle Hidden
+
+          $ok = $false
+          for ($i = 0; $i -lt 20; $i++) {
+            Start-Sleep -Seconds 1
+            try {
+              $resp = Invoke-WebRequest -Uri "http://localhost:4173" -UseBasicParsing -TimeoutSec 2
+              if ($resp.StatusCode -eq 200) { $ok = $true; break }
+            } catch {}
+          }
+
+          if (-not $ok) {
+            Write-Host "--- preview.log ---"
+            if (Test-Path preview.log) { Get-Content preview.log }
+            throw "Preview server did not start on port 4173"
+          }
+          Write-Host "Preview is up on http://localhost:4173"
