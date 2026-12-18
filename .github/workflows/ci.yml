@@ -15,7 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
       - run: npm ci
       - run: npm run test
       - run: npm run build
@@ -29,7 +28,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
       - run: npm ci
       - run: npx playwright install chromium
       - run: npm run test:e2e
@@ -44,6 +42,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
       - run: npm ci
       - run: npm run build
+      - name: Start preview server
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*vite preview*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+          Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "npm run preview" -WorkingDirectory "$PWD" -WindowStyle Hidden
+          Start-Sleep -Seconds 5
+          $resp = Invoke-WebRequest -Uri "http://localhost:4173" -UseBasicParsing
+          Write-Host "Preview status: $($resp.StatusCode)"
