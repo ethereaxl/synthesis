@@ -30,6 +30,10 @@ jobs:
           node-version: '20'
       - run: npm ci
       - run: npx playwright install chromium
+      - name: Free port 4174
+        shell: powershell
+        run: |
+          Get-NetTCPConnection -LocalPort 4174 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
       - run: npm run test:e2e
 
   deploy:
@@ -47,8 +51,9 @@ jobs:
       - name: Start preview server
         shell: powershell
         run: |
+          Get-NetTCPConnection -LocalPort 4173 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
           Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*vite*preview*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-          Start-Sleep -Seconds 1
+          Start-Sleep -Seconds 2
 
           Start-Process -FilePath "cmd.exe" -ArgumentList "/c", "npm run preview > preview.log 2>&1" -WorkingDirectory "$PWD" -PassThru -WindowStyle Hidden
 
