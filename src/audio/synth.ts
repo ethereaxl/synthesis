@@ -24,16 +24,23 @@ export class Synth {
     const g = ctx.createGain();
     osc.type = this.waveform;
     osc.frequency.value = midiToFreq(midi);
+
     const now = ctx.currentTime;
+    const duration = 1.0;
+    const release = Math.min(this.envelope.release, 0.15);
+
     g.gain.setValueAtTime(0, now);
     g.gain.linearRampToValueAtTime(1, now + this.envelope.attack);
     g.gain.linearRampToValueAtTime(
       this.envelope.sustain,
       now + this.envelope.attack + this.envelope.decay
     );
+    g.gain.setValueAtTime(this.envelope.sustain, now + duration - release);
+    g.gain.linearRampToValueAtTime(0, now + duration);
+
     osc.connect(g).connect(master);
     osc.start(now);
-    osc.stop(now + 10);
+    osc.stop(now + duration);
   }
 }
 
